@@ -1,18 +1,5 @@
-<?php
-require_once "connect.php";
-
-if(isset($_POST["film"])) {
-    $wybrany_film = $_POST["film"];
-} else {
-    $wybrany_film = '%';
-}
-
-if(isset($_POST["klient"])) {
-    $wybrany_klient = $_POST["klient"];
-} else {
-    $wybrany_klient = '%';
-}
-
+<?php 
+require "connect.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,89 +7,97 @@ if(isset($_POST["klient"])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        table, tr, th, td {
+            border: 2px solid black;
+            border-collapse: collapse;
+        }
+        table {
+            margin: auto;
+        }
+        th {
+            background-color: rgb(77, 77, 77);
+            color: white;
+        }
+        tr:nth-child(odd) {
+            background-color: lightgray;
+        }
+        tr {
+            text-align: center;
+        }
+        * {
+            font-family: 'Arial';
+        }
+        td {
+            padding: .5rem;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <form method="post">
-            <label>Film <select name="film">
-                <option value="%">Wszystkie</option>
-                <?php 
-                $sql = 'SELECT DISTINCT Tytul, ID_filmu FROM filmy ORDER BY Tytul ASC;';
-                $result = mysqli_query($conn, $sql);
-                if(mysqli_num_rows($result) != 0) {
-                    echo("\n");
-                    while($row = mysqli_fetch_assoc($result)) {
-                        $tytul = $row["Tytul"];
-                        $id_filmu = $row["ID_filmu"];
-                        echo("\t\t\t\t<option value='$id_filmu'>$tytul</option>\n");
-                    }
-                }
-                ?>
-            </select></label>
-            <label>Klient <select name="klient">
-                <option value="%">Wszystkie</option>
-                <?php 
-                $sql = 'SELECT DISTINCT * FROM klienci ORDER BY nazwisko ASC;';
-                $result = mysqli_query($conn, $sql);
-                if(mysqli_num_rows($result) != 0) {
-                    echo("\n");
-                    while($row = mysqli_fetch_assoc($result)) {
-                        $imie = $row['Imie']." ".$row['Nazwisko'];
-                        $pesel = $row["Pesel"];
-                        echo("\t\t\t\t<option value='$pesel'>$imie</option>\n");
-                    }
-                }
-                ?>
-            </select></label>
-            <input type="submit" value="Wypożycz">
-        </form>
-    </header>
+    <form method="post">
+        <label>Zmień cene o <input type="number" name="ile" value="0">%</label>
+        <input type="submit" value="Zmień">
     <?php 
     
-    if($wybrany_film != '%' && $wybrany_klient != '%') {
-        $dzisiejsza_data = date('Y-m-d');
-
-        $sql = "INSERT INTO wypozyczenia VALUES (NULL, '$dzisiejsza_data','$wybrany_film', '$wybrany_klient');";
+    if(isset($_POST["ile"])) {
+        $x = 1 + $_POST['ile']/100;
+        $sql = "UPDATE FILMY SET cena_w_zl = ROUND(GREATEST(1, cena_w_zl * $x), 2);";
         mysqli_query($conn, $sql);
     }
 
+    var_dump($_POST);
+    if(isset($_POST["dla_jakiego"])) {
+        $id_filmow = [];
+        foreach ($_POST as $e) {
+            if($e != "ile" && $e != "dla_jakiego") {
+                echo($e);
+                $id_filmow[] = $e;
+            }
+        }
+        var_dump($id_filmow);
+    }
+    
     ?>
+    <hr>
     <table>
         <tr>
-            <th>Data wypożyczenia</th>
-            <th>Tytuł</th>
-            <th>Klient</th>
-            <th></th> 
+            <th></th>
+            <th>Nr</th>
+            <th>Tytul</th>
+            <th>Kraj</th>
+            <th>Gatunek</th>
+            <th>Cena</th>
         </tr>
         <?php 
-        $sql = 'SELECT Data_wyp, Tytul, Imie, Nazwisko, ID_wyp FROM wypozyczenia INNER JOIN klienci USING(pesel) INNER JOIN filmy USING(id_filmu) ORDER BY Data_wyp DESC;';
+        
+        $sql = "SELECT Tytul, Kraj_produkcji, Gatunek, Cena_w_zl, ID_filmu FROM Filmy ORDER BY Cena_w_zl ASC";
         $result = mysqli_query($conn, $sql);
         if(mysqli_num_rows($result) != 0) {
-            $first = False;                 # TO JEST LARP
+            $licznik = 1;
+            // echo("<form method='POST'>");
             while($row = mysqli_fetch_assoc($result)) {
-                $data = $row['Data_wyp'];
-                $tytul = $row['Tytul'];
-                $imie = $row['Imie']." ".$row['Nazwisko'];
-                $id_filmu = $row["ID_wyp"];
-                if($first == False) {       # TO JEST LARP
-                    echo("<tr>\n");         # TO JEST LARP
-                    $first = True;          # TO JEST LARP
-                } else {                    # TO JEST LARP
-                    echo("\t\t<tr>\n");     # TO JEST LARP
-                }                           # TO JEST LARP
-                    echo("\t\t\t<td>$data</td>\n");
-                    echo("\t\t\t<td>$tytul</td>\n");
-                    echo("\t\t\t<td>$imie</td>\n");
-                    echo("\t\t\t<td><a href=./usun.php?film=$id_filmu>Usuń</a></td>\n");
-                        # DO DOKONCZENIA BO NIE DZIALA !!!!!
-                echo("\t\t</tr>\n");
+                $cena = $row['Cena_w_zl'];
+                echo("<tr>");
+                echo("<td><input type='checkbox' name='{$row['ID_filmu']}'></td>");
+                echo("<td>$licznik.</td>");
+                echo("<td>{$row['Tytul']}</td>");
+                echo("<td>{$row['Kraj_produkcji']}</td>");
+                echo("<td>{$row['Gatunek']}</td>");
+                echo("<td id='cena_$licznik'>{$row['Cena_w_zl']}</td>");
+                echo("</tr>");
+                $licznik++;
             }
+            echo("<input type=submit name='dla_jakiego' value='zmien'>");
+            echo("</form>");
         } else {
-            echo("brak wyników");
+            echo("brak danych");
         }
+        
         ?>
     </table>
 </body>
 </html>
-<?php mysqli_close($conn); ?>
+<?php
+mysqli_close($conn);
+?>
