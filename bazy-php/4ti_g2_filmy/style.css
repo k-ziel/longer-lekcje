@@ -1,0 +1,83 @@
+table, td, th {
+    border: 2px solid black;
+    border-collapse: collapse;
+}
+* {
+    font-family: "Arial";
+    text-align: center;
+}
+th {
+    color: white;
+    background-color: black;
+    padding: .5em 1em;
+    cursor: pointer;
+}
+tr:nth-child(odd) {
+    background-color: lightgray;
+}
+td {
+    padding: .3em .3em;
+}
+tr:hover {
+    background-color: DimGrey;
+    color: white
+}
+td:hover {
+    background-color: black;
+    color: white;
+}
+table {
+    margin: auto
+}
+
+div {
+    border: 2px solid black;
+    margin: 0 1rem;
+    padding: 1rem;
+    border-radius: 1rem;
+}
+
+label {
+    background-color: gray;
+    margin: 1rem 1rem;
+    padding: .25rem;
+    border-radius: .5rem;
+    box-shadow: 0 0 .5rem grey;
+}
+
+label:has(input:checked) {
+    background-color: black;
+    color: white;
+    box-shadow: 0 0 .5rem black;
+}
+
+/* input {
+    display: none;
+} */
+
+select {
+    border: 0;
+    background-color: black;
+    color: white;
+    border-radius: .5rem;
+}
+
+header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: .5rem;
+}
+
+.komunikat {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  z-index: 100;
+  /* border: 2px solid black; */
+  padding: 5rem;
+  border-radius: 2rem;
+  background-color: lightgrey;
+  box-shadow: 0 0 1rem lightgrey;
+}
