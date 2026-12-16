@@ -35,66 +35,51 @@ require "connect.php";
     </style>
 </head>
 <body>
-    <form method="post">
-        <label>Zmień cene o <input type="number" name="ile" value="0">%</label>
-        <input type="submit" value="Zmień">
-    <?php 
-    
-    if(isset($_POST["ile"])) {
-        $x = 1 + $_POST['ile']/100;
-        $sql = "UPDATE FILMY SET cena_w_zl = ROUND(GREATEST(1, cena_w_zl * $x), 2);";
-        mysqli_query($conn, $sql);
-    }
-
-    var_dump($_POST);
-    if(isset($_POST["dla_jakiego"])) {
-        $id_filmow = [];
-        foreach ($_POST as $e) {
-            if($e != "ile" && $e != "dla_jakiego") {
-                echo($e);
-                $id_filmow[] = $e;
-            }
-        }
-        var_dump($id_filmow);
-    }
-    
-    ?>
-    <hr>
     <table>
+        <form method="post">
         <tr>
-            <th></th>
-            <th>Nr</th>
             <th>Tytul</th>
             <th>Kraj</th>
             <th>Gatunek</th>
             <th>Cena</th>
+            <th><input type="submit" value="-" name='akcja'><input type="submit" value="+" name='akcja'></th>
         </tr>
         <?php 
-        
+        if(isset($_POST["wybrany"]) && isset($_POST["akcja"])) {
+            $co_temp = implode("','", $_POST["wybrany"]);
+            $co = "'$co_temp'";
+            if($_POST["akcja"] == "+") {
+                $sql = "UPDATE filmy SET cena_w_zl=cena_w_zl+0.01 WHERE id_filmu IN ($co);";
+            } elseif($_POST["akcja"] == "-") {
+                $sql = "UPDATE filmy SET cena_w_zl=cena_w_zl-0.01 WHERE id_filmu IN ($co);";
+            }
+            mysqli_query($conn, $sql);
+            // echo("$sql, $co");
+        };
         $sql = "SELECT Tytul, Kraj_produkcji, Gatunek, Cena_w_zl, ID_filmu FROM Filmy ORDER BY Cena_w_zl ASC";
         $result = mysqli_query($conn, $sql);
         if(mysqli_num_rows($result) != 0) {
-            $licznik = 1;
             // echo("<form method='POST'>");
             while($row = mysqli_fetch_assoc($result)) {
-                $cena = $row['Cena_w_zl'];
+                $cena = number_format($row['Cena_w_zl'], 2);
                 echo("<tr>");
-                echo("<td><input type='checkbox' name='{$row['ID_filmu']}'></td>");
-                echo("<td>$licznik.</td>");
                 echo("<td>{$row['Tytul']}</td>");
                 echo("<td>{$row['Kraj_produkcji']}</td>");
                 echo("<td>{$row['Gatunek']}</td>");
-                echo("<td id='cena_$licznik'>{$row['Cena_w_zl']}</td>");
+                echo("<td>$cena</td>");
+                $checked = '';
+                if(isset($_POST['wybrany']) AND in_array($row['ID_filmu'], $_POST["wybrany"])) {
+                    $checked = "checked";
+                }
+                echo("<td><input type='checkbox' name='wybrany[]' value='{$row['ID_filmu']}' $checked></td>");
                 echo("</tr>");
-                $licznik++;
             }
-            echo("<input type=submit name='dla_jakiego' value='zmien'>");
-            echo("</form>");
         } else {
             echo("brak danych");
         }
         
         ?>
+        </form>
     </table>
 </body>
 </html>
