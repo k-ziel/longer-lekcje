@@ -37,6 +37,10 @@ require "connect.php";
 <body>
     <table>
         <form method="post">
+            <button type="submit" value='odznacz' name='zaznaczenie'>Odznacz wszystko</button> <br>
+            <button type="submit" value='zaznacz' name='zaznaczenie'>Zaznacz wszystko</button> <br>
+            <button type="submit" value='inwersja' name='inwersja'>Odwróc zaznaczenie</button>
+            <hr>
         <tr>
             <th>Tytul</th>
             <th>Kraj</th>
@@ -56,7 +60,7 @@ require "connect.php";
             mysqli_query($conn, $sql);
             // echo("$sql, $co");
         };
-        $sql = "SELECT Tytul, Kraj_produkcji, Gatunek, Cena_w_zl, ID_filmu FROM Filmy ORDER BY Cena_w_zl ASC";
+        $sql = "SELECT Tytul, Kraj_produkcji, Gatunek, Cena_w_zl, ID_filmu FROM Filmy ORDER BY Tytul ASC";
         $result = mysqli_query($conn, $sql);
         if(mysqli_num_rows($result) != 0) {
             // echo("<form method='POST'>");
@@ -67,10 +71,27 @@ require "connect.php";
                 echo("<td>{$row['Kraj_produkcji']}</td>");
                 echo("<td>{$row['Gatunek']}</td>");
                 echo("<td>$cena</td>");
-                $checked = '';
-                if(isset($_POST['wybrany']) AND in_array($row['ID_filmu'], $_POST["wybrany"])) {
-                    $checked = "checked";
+                if(isset($_POST["zaznaczenie"])) {
+                    $zaznaczenie = $_POST["zaznaczenie"];
+                    if($zaznaczenie == "zaznacz") {
+                        $checked = "checked";
+                    } elseif($zaznaczenie == "odznacz") {
+                        $checked = "";
+                    }
+                } else {
+                    $checked = '';
+                    if(isset($_POST['wybrany']) AND in_array($row['ID_filmu'], $_POST["wybrany"])) {
+                            $checked = "checked";
+                    }
                 }
+                if(isset($_POST["inwersja"])) {
+                    if($checked == '') {
+                        $checked = "checked";
+                    } elseif($checked == "checked") {
+                        $checked = "";
+                    }
+                }
+
                 echo("<td><input type='checkbox' name='wybrany[]' value='{$row['ID_filmu']}' $checked></td>");
                 echo("</tr>");
             }
